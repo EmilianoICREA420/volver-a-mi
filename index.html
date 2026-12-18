@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Volver a Mí">
+<meta name="theme-color" content="#293426">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" type="image/png" href="icono.png">
+<title>Volver a Mí</title>
+
+<!-- =====================================================================
+     ESTILOS
+     1 Variables · 2 Base · 3 Marca y menú · 4 Piezas comunes · 5 Gráficas
+     6 Enfoque fijo · 7 Inicio · 8 Finanzas · 9 Salud, Dimensiones y Pensadero
+     10 Tablet · 11 Computadora · 12 Pantalla ancha
+     ===================================================================== -->
+<style>
+/* ---------- 1 · VARIABLES ---------- */
+:root{
+  color-scheme:light dark;
+  /* Paleta */
+  --bosque:#293426; --crema:#F7F1E6; --dorado:#B49A56;
+  --bg:#F7F1E6; --card:#FFFCF6; --texto:#292820; --sec:#6F6D61; --borde:#E9E1D2;
+  --blanco:#FFFCF6; --btn:#293426; --olivo:#788A4B; --salvia:#DDE3C7; --alerta:#A3472F;
+  --realce:#EEF0E0; --sombra:0 4px 16px rgba(41,52,38,.07);
+  /* Paisaje */
+  --cerro1:#DDE3C7; --cerro2:#A9B67F; --cerro3:#788A4B; --cerro4:#293426;
+  /* Una tonalidad fija por categoría de gasto, en el orden de CATEGORIAS */
+  --cat-1:#4B5A2A; --cat-2:#B9C492; --cat-3:#8A6420; --cat-4:#D9C48F;
+  --cat-5:#6E8040; --cat-6:#C9A24E; --cat-7:#293426; --cat-8:#BDB39B;
+  /* Tipografía */
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:-apple-system,system-ui,'Segoe UI',sans-serif;
+  --t-nota:13px; --t-base:15px; --t-tarjeta:18px; --t-cifra:24px; --t-pagina:32px;
+  /* Medidas. Las dos alturas las actualiza medirBarras() con el tamaño real. */
+  --espacio:12px; --radio:16px; --menu:calc(224px + env(safe-area-inset-left));
+  --alto-nav:60px; --alto-enfoque:0px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1E241B; --card:#262E22; --texto:#EDE7D6; --sec:#A9A58F; --borde:#3A4433;
+    --blanco:#2D362A; --btn:#5F6F3A; --olivo:#9DAF6C; --salvia:#3A4433; --alerta:#E09A80;
+    --realce:#2F3929; --sombra:none;
+    --cerro1:#333D2D; --cerro2:#46532F; --cerro3:#5F6F3A; --cerro4:#141A12;
+    --cat-1:#A9BD74; --cat-2:#5F6F3A; --cat-3:#E0CB94; --cat-4:#94702F;
+    --cat-5:#DDE3C7; --cat-6:#75874A; --cat-7:#D0A850; --cat-8:#6E6A56;
+  }
+}
+
+/* ---------- 2 · BASE ---------- */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-bottom:calc(var(--alto-nav) + var(--alto-enfoque) + 16px)}
+html,body{margin:0;background:var(--bg);color:var(--texto);font-family:var(--sans);font-size:var(--t-base);line-height:1.4;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(var(--alto-nav) + var(--alto-enfoque) + 12px)}
+main{padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));max-width:640px;margin:0 auto}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;margin:0}
+input,select,textarea{width:100%;min-width:0;margin-bottom:8px;padding:10px;border:1px solid var(--borde);border-radius:10px;background:var(--blanco);color:var(--texto);font-family:inherit;font-size:16px}
+button{padding:10px 14px;border:0;border-radius:10px;background:var(--btn);color:var(--crema);font-family:inherit;font-size:var(--t-base);cursor:pointer}
+button.sec{background:transparent;color:var(--texto);border:1px solid var(--borde)}
+button.mini{padding:4px 9px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--dorado);outline-offset:2px}
+
+/* ---------- 3 · MARCA Y MENÚ ---------- */
+.marca{display:flex;align-items:center;gap:12px;background:var(--bosque);color:var(--crema);padding:calc(12px + env(safe-area-inset-top)) 16px 12px max(16px,env(safe-area-inset-left))}
+.marca h1{font-size:22px;letter-spacing:.5px;line-height:1.2}
+.marca small{opacity:.8;font-style:italic}
+.marca .logo{width:46px;height:26px;fill:none;stroke:#DDE3C7;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;background:var(--bosque);padding:6px max(2px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(2px,env(safe-area-inset-left))}
+nav button{flex:1;min-width:0;padding:6px 2px;background:none;border-radius:0;color:#DDE3C7;font-size:10px;opacity:.75}
+nav button.on{color:var(--dorado);opacity:1;font-weight:600}
+nav button .ico{display:block;width:21px;height:21px;margin:0 auto 3px}
+nav .paisaje{display:none}
+#toast{position:fixed;left:50%;bottom:calc(var(--alto-nav) + var(--alto-enfoque) + 14px);z-index:9;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:var(--bosque);color:var(--crema);font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+
+/* ---------- 4 · PIEZAS COMUNES ---------- */
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.card{min-width:0;margin-bottom:var(--espacio);padding:14px;background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra)}
+.card>h2{margin-bottom:8px;font-size:var(--t-tarjeta)}
+.titulo{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.titulo h2{flex:1;min-width:0;font-size:var(--t-tarjeta);line-height:1.2}
+.titulo .ico{width:23px;height:23px;color:var(--dorado)}
+.seccion{margin:14px 0 6px;font-size:16px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--borde)}
+.row:last-child{border-bottom:0}
+.row .texto{flex:1;min-width:0;overflow-wrap:anywhere}
+.row .marcar{display:flex;flex:1;min-width:0;gap:10px;align-items:center;overflow-wrap:anywhere}
+.row .marcar input{margin:0}
+.muted{color:var(--sec);font-size:var(--t-nota)}
+.big{font-family:var(--serif);font-size:var(--t-cifra);line-height:1.2;font-variant-numeric:lining-nums;overflow-wrap:anywhere}
+.pos{color:var(--olivo)}
+.neg{color:var(--alerta)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{width:22px;height:22px;accent-color:var(--olivo);flex-shrink:0}
+.bar{height:8px;border-radius:4px;background:var(--salvia);overflow:hidden}
+.bar>div{height:100%;border-radius:4px;background:var(--olivo)}
+.bar>div.oro{background:var(--dorado)}
+.pildora{padding:2px 8px;border-radius:8px;background:var(--realce);font-size:var(--t-nota);white-space:nowrap}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tachada{text-decoration:line-through;opacity:.6}
+
+/* Encabezado con paisaje */
+.hero{position:relative;overflow:hidden;margin-bottom:var(--espacio);padding:14px 16px 78px;background:var(--card);border:1px solid var(--borde);border-radius:var(--radio);text-align:center}
+.hero .paisaje{position:absolute;left:0;right:0;bottom:0;display:block;width:100%;height:auto;min-height:110px;aspect-ratio:800/140}
+.hero>div,.hero>h2{position:relative}
+.hero h2{margin:7px 0 5px;font-size:25px;line-height:1.15;text-wrap:balance}
+.hero h2 em{color:var(--dorado)}
+.hero .lema{font-family:var(--serif);font-size:14px}
+.hero .saludo{display:flex;justify-content:space-between;gap:10px;color:var(--sec);font-size:var(--t-nota);text-align:left}
+.hero.portada{padding-bottom:54px;text-align:left}
+.hero.portada .paisaje{min-height:70px}
+.hero.portada h2{margin:4px 0 2px;font-size:var(--t-pagina)}
+.hero.portada .lema{font-family:var(--sans);font-size:var(--t-nota)}
+
+/* Indicadores superiores */
+.indicadores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:var(--espacio)}
+.indicadores .card{display:flex;gap:12px;align-items:center;margin:0;padding:12px}
+.indicadores .card>div{min-width:0}
+.indicadores .big{margin:1px 0;font-size:clamp(17px,5.2vw,22px)}
+.indicadores .muted{line-height:1.3}
+.loseta{display:none;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--realce);color:var(--olivo);flex-shrink:0}
+.loseta .ico{width:26px;height:26px}
+
+/* Formularios y secciones plegables */
+.forma{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.forma input,.forma select,.sin-margen{margin:0;padding:9px 10px}
+.forma .todo{grid-column:1/-1}
+.campo{display:block;min-width:0;color:var(--sec);font-size:var(--t-nota)}
+.campo input{margin-top:3px}
+details.plegable{margin-top:10px;padding-top:8px;border-top:1px solid var(--borde)}
+details.plegable summary{padding:4px 0;color:var(--sec);font-size:var(--t-nota);cursor:pointer}
+details.registrar{margin-top:12px}
+details.registrar summary{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;border:1px solid var(--borde);border-radius:10px;background:var(--realce);cursor:pointer;list-style:none}
+details.registrar summary::-webkit-details-marker{display:none}
+details.registrar summary .ico{width:18px;height:18px;color:var(--olivo)}
+details.registrar[open] summary{margin-bottom:8px}
+details.principal summary{background:var(--btn);border-color:var(--btn);color:var(--crema)}
+details.principal summary .ico{color:inherit}
+
+/* Botones de selección (filtros y periodos) */
+.opciones{display:flex;gap:2px;margin-bottom:10px;padding:3px;border-radius:11px;background:var(--realce)}
+.opciones button{flex:1;min-width:0;padding:6px 8px;border-radius:8px;background:none;color:var(--texto);font-size:var(--t-nota)}
+.opciones button.on{background:var(--btn);color:var(--crema)}
+
+/* Estado vacío */
+.vacio{display:grid;justify-items:center;gap:6px;padding:18px 12px;border:1px dashed var(--borde);border-radius:12px;color:var(--sec);font-size:var(--t-nota);text-align:center}
+.vacio .ico{width:26px;height:26px;color:var(--dorado)}
+
+/* Tablas y cifras destacadas */
+.tabla{width:100%;border-collapse:collapse;font-size:13.5px}
+.tabla th{padding:3px 4px;color:var(--sec);font-size:12px;font-weight:normal;text-align:left}
+.tabla td{padding:6px 4px;border-top:1px solid var(--borde);overflow-wrap:anywhere}
+.tabla td:first-child{white-space:nowrap}
+.tabla .der{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.cifras>div{padding:8px 9px;border-radius:10px;background:var(--realce)}
+.cifras .big{font-size:19px}
+.sub{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 0 6px;color:var(--sec);font-size:var(--t-nota)}
+.sub b{color:var(--texto)}
+
+/* ---------- 5 · GRÁFICAS ---------- */
+.medidor{display:block;width:100%}
+.medidor text{fill:var(--texto);text-anchor:middle}
+.grafica{position:relative;height:118px;margin:12px 10px 30px 36px}
+.grafica svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.grafica .nodo{position:absolute;display:grid;place-items:center;width:20px;height:20px;margin:-10px 0 0 -10px}
+.grafica .nodo::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--olivo);box-shadow:0 0 0 2px var(--card)}
+.grafica .nodo.ultimo::before{background:var(--dorado)}
+.grafica .eje{position:absolute;color:var(--sec);font-size:11px;line-height:1;white-space:nowrap}
+.grafica .ey{right:calc(100% + 8px);transform:translateY(-50%)}
+.grafica .ex{top:calc(100% + 9px)}
+.grafica .ex.centro{transform:translateX(-50%)}
+.grafica.flujo{height:170px;margin-left:50px}
+.grafica .barra{position:absolute;width:15%;max-width:26px;min-height:1px;background:var(--olivo)}
+.grafica .barra.ingreso{border-radius:4px 4px 0 0;transform:translateX(calc(-100% - 1px))}
+.grafica .barra.gasto{border-radius:4px 4px 0 0;background:var(--dorado);transform:translateX(1px)}
+.grafica.flujo .nodo::before{background:var(--texto)}
+.leyenda{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:var(--t-nota)}
+.leyenda i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:var(--olivo)}
+.leyenda i.gasto{background:var(--dorado)}
+.leyenda i.linea{width:16px;height:2px;border-radius:0;background:var(--texto);vertical-align:middle}
+
+/* ---------- 6 · ENFOQUE FIJO (solo Inicio) ---------- */
+#enfoque{position:fixed;left:0;right:0;bottom:var(--alto-nav);z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--card);border-top:1px solid var(--borde);box-shadow:0 -6px 20px rgba(41,52,38,.12)}
+#enfoque .rotulo{display:none}
+#enfoque label{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;grid-column:1;color:var(--sec);font-size:12px}
+#enfoque input{margin:0;padding:6px 9px}
+#enfoque button{grid-column:2;grid-row:1/3;height:100%;padding:8px 12px;font-size:14px}
+
+/* ---------- 7 · INICIO ---------- */
+.rueda{display:block;width:100%;max-width:400px;margin:0 auto}
+.rueda text{fill:var(--texto);font-size:11.5px}
+.rueda .num{font-weight:600}
+.dim{display:grid;grid-template-columns:minmax(0,1fr) 48px 27% 46px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--borde);font-size:13.5px;line-height:1.25}
+.dim:last-of-type{border-bottom:0}
+.dim .der{text-align:right;font-variant-numeric:tabular-nums}
+.bienestar{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;align-items:center}
+.reflexion{position:relative;overflow:hidden;padding-bottom:66px}
+.reflexion .paisaje{position:absolute;left:0;right:0;bottom:0;width:100%;height:56px}
+.reflexion blockquote{margin:4px 8px;font-family:var(--serif);font-size:17px;font-style:italic;line-height:1.4;text-align:center;text-wrap:balance}
+.nuevo-habito{display:flex;gap:7px;margin-top:8px}
+
+/* ---------- 8 · FINANZAS ---------- */
+/* En teléfono y tablet las columnas se disuelven y manda "order". */
+.columnas{display:flex;flex-direction:column}
+.columna{display:contents}
+.f-ubicacion{order:1}.f-registrar{order:2}.f-analisis{order:3}.f-distribucion{order:4}.f-movimientos{order:5}.f-objetivos{order:6}
+.lugar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--borde)}
+.lugar .ico,.mov .ico{color:var(--olivo)}
+.lugar .bar{grid-column:2/-1;height:6px}
+.dona{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center}
+.dona figure{position:relative;width:min(190px,100%);margin:0}
+.dona svg{display:block;width:100%}
+.dona .centro{position:absolute;inset:22%;display:grid;place-content:center;text-align:center}
+.dona .centro .big{font-size:17px}
+.dona text{font-size:8.5px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:var(--texto);paint-order:stroke;stroke:var(--card);stroke-width:2.5px;stroke-linejoin:round}
+.dona .detalle{width:100%}
+.categoria{display:grid;grid-template-columns:10px 20px minmax(0,1fr) auto 40px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--borde);font-size:14px}
+.categoria:last-child{border-bottom:0}
+.categoria i{width:10px;height:10px;border-radius:3px}
+.categoria .ico{width:20px;height:20px;color:var(--dorado)}
+.categoria .der{text-align:right;font-variant-numeric:tabular-nums}
+.mov .monto{white-space:nowrap;font-variant-numeric:tabular-nums}
+.objetivo{padding:9px 0;border-bottom:1px solid var(--borde)}
+.objetivo .row{padding:0 0 5px;border:0}
+.ver-mas{width:100%;margin-top:8px}
+
+/* ---------- 9 · SALUD, DIMENSIONES Y PENSADERO ---------- */
+.dos{display:grid;grid-template-columns:116px minmax(0,1fr);gap:16px;align-items:center}
+.dato-macro{padding:5px 0;font-size:13.5px;letter-spacing:-.1px}
+.dato-macro .muted{font-size:12px}
+.dato-macro>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-bottom:4px}
+.dias{display:flex;align-items:center;gap:4px}
+.dias button{padding:3px 10px}
+.dias span{min-width:74px;font-size:var(--t-nota);text-align:center}
+.tendencia{display:grid;grid-template-columns:62px minmax(0,1fr) 34px 62px;gap:8px;align-items:center;padding:6px 0}
+.tendencia .der{text-align:right;font-variant-numeric:tabular-nums}
+.desliza{max-height:230px;overflow-y:auto}
+
+/* Dimensiones y Pensadero */
+.cabeza-dim{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:4px}
+.cabeza-dim h2{font-size:17px}
+.cabeza-dim .big{font-size:20px}
+.nota{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---------- 10 · TABLET (dos columnas) ---------- */
+@media (min-width:600px){
+  main.inicio,main.finanzas,main.salud{max-width:880px}
+  .tablero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--espacio)}
+  .tablero .card{grid-column:span 6;margin:0}
+  .columnas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--espacio)}
+  .columnas .card{margin:0}
+  .indicadores{gap:var(--espacio)}
+  .indicadores .big{font-size:22px}
+  .loseta{display:grid}
+  .hero.portada{padding-bottom:24px}
+  .hero.portada .paisaje{left:auto;width:50%;height:100%;min-height:0;aspect-ratio:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+  #enfoque{grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px}
+  #enfoque label{grid-column:auto}
+  #enfoque button{grid-column:3;grid-row:1;height:auto}
+}
+
+/* ---------- 11 · COMPUTADORA (menú lateral) ---------- */
+@media (min-width:900px){
+  :root{--t-tarjeta:19px;--t-pagina:44px;--alto-barra:140px}
+  html{scroll-padding-bottom:calc(var(--alto-enfoque) + 16px)}
+  body{padding:0 0 calc(var(--alto-enfoque) + 8px) var(--menu)}
+  main{max-width:760px;padding:16px}
+  main.inicio,main.finanzas,main.salud{max-width:1320px}
+  .marca{position:fixed;left:0;top:0;z-index:6;width:var(--menu);height:var(--alto-barra);flex-direction:column;justify-content:center;gap:6px;text-align:center}
+  .marca .logo{width:70px;height:38px}
+  nav{top:var(--alto-barra);right:auto;width:var(--menu);flex-direction:column;justify-content:flex-start;gap:4px;padding:8px 14px 8px calc(14px + env(safe-area-inset-left));overflow-y:auto}
+  nav button{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-size:var(--t-base);text-align:left;opacity:1}
+  nav button .ico{margin:0}
+  nav button:hover{background:rgba(221,227,199,.1)}
+  nav button.on{background:var(--crema);color:var(--bosque)}
+  nav .paisaje{position:absolute;left:0;bottom:0;display:block;width:100%;height:150px;opacity:.55}
+  #toast{left:calc(50% + var(--menu)/2);bottom:calc(var(--alto-enfoque) + 22px)}
+  .hero{padding:16px 24px 108px}
+  .hero h2{font-size:35px}
+  .hero .lema{font-size:16px}
+  .hero.portada{padding-bottom:40px}
+  .hero.portada .paisaje{width:62%}
+  .hero.portada .lema{font-size:var(--t-base)}
+  #enfoque{left:var(--menu);bottom:0;grid-template-columns:auto repeat(2,minmax(0,1fr)) auto;gap:18px;padding:11px 20px calc(11px + env(safe-area-inset-bottom))}
+  #enfoque .rotulo{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:17px}
+  #enfoque .rotulo .ico{color:var(--dorado)}
+  #enfoque button{grid-column:4}
+}
+/* Con ratón se usa letra menor en los campos. En pantallas táctiles se quedan en 16px: con menos, el iPhone acerca la página. */
+@media (min-width:900px) and (pointer:fine){
+  .tablero input,.tablero select,.tablero button,.columnas input,.columnas select,.columnas .forma button,#enfoque input{font-size:14px}
+}
+@media (min-width:900px) and (max-height:560px){
+  :root{--alto-barra:84px}
+  .marca .logo,nav .paisaje{display:none}
+}
+
+/* ---------- 12 · PANTALLA ANCHA (tres columnas) ---------- */
+@media (min-width:1200px){
+  .indicadores{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .indicadores .card{padding:14px 16px}
+  .tablero .card{grid-column:span 4}
+  .tablero .c-rueda{order:-3}
+  .tablero .c-dims{order:-2;grid-column:span 5}
+  .tablero .c-habitos{order:-1;grid-column:span 3}
+  .tablero .c-respaldo{grid-column:span 8}
+  .columnas{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .columna{display:flex;flex-direction:column;gap:var(--espacio);min-width:0}
+  .columna .card{order:0}
+  .columna .card:last-child{flex:1}
+  .mov .lista{max-height:540px;overflow-y:auto;padding-right:6px}
+}
+</style>
+</head>
+
+<!-- =====================================================================
+     ESTRUCTURA
+     El contenido de cada pestaña lo genera el JavaScript dentro de <main>.
+     ===================================================================== -->
+<body>
+<header class="marca"><svg class="logo" viewBox="0 0 70 38" aria-hidden="true"><path d="M2 35 18 19l6 5L38 3l13 18 5-4 12 18M38 3l-4 14 5-3 4 6 2-7M18 19l-1 8 4-3"/></svg><div><h1>Volver a Mí</h1><small>Tu vida. Tu dirección. Tu ritmo.</small></div></header>
+
+<main id="main"></main>
+
+<form id="enfoque" aria-label="Enfoque de hoy" hidden onsubmit="event.preventDefault();guardarEnfoque()">
+  <div class="rotulo"><span data-ico="meta"></span>Enfoque de hoy</div>
+  <label>Prioridad<input id="fo-p" autocomplete="off" placeholder="¿Qué es lo más importante hoy?" oninput="marcarEnfoque(false)"></label>
+  <label>Intención<input id="fo-s" autocomplete="off" placeholder="¿Cómo quieres vivirlo?" oninput="marcarEnfoque(false)"></label>
+  <button id="fo-b">Guardar</button>
+</form>
+
+<nav aria-label="Secciones">
+  <button data-t="inicio" onclick="irA('inicio')"><span data-ico="inicio"></span><span>Inicio</span></button>
+  <button data-t="finanzas" onclick="irA('finanzas')"><span data-ico="finanzas"></span><span>Finanzas</span></button>
+  <button data-t="salud" onclick="irA('salud')"><span data-ico="salud"></span><span>Salud</span></button>
+  <button data-t="tareas" onclick="irA('tareas')"><span data-ico="tareas"></span><span>Tareas</span></button>
+  <button data-t="dims" onclick="irA('dims')"><span data-ico="dims"></span><span>Dimensiones</span></button>
+  <button data-t="pensadero" onclick="irA('pensadero')"><span data-ico="pensadero"></span><span>Pensadero</span></button>
+  <svg class="paisaje" viewBox="0 0 224 150" preserveAspectRatio="none" aria-hidden="true"><path fill="#46532F" d="M0 70 40 38l28 24 46-50 44 52 26-18 40 36v68H0z"/><path fill="#5F6F3A" d="M0 104q50-34 104-8t120-18v72H0z"/><path fill="#1C251A" d="M0 132q70-28 130-8t94-10v36H0z"/></svg>
+</nav>
+<div id="toast" role="status"></div>
+
+<!-- =====================================================================
+     LÓGICA
+     1 Configuración · 2 Utilidades · 3 Datos · 4 Piezas visuales · 5 Gráficas
+     6 Inicio · 7 Finanzas · 8 Salud · 9 Tareas · 10 Dimensiones
+     11 Pensadero · 12 Respaldo · 13 Navegación y arranque
+
+     Convención: tarjetaX() y vistaX() devuelven HTML; agregarX(), guardarX()
+     y borrarX() modifican los datos. Todo texto escrito por el usuario pasa por esc().
+     ===================================================================== -->
+<script>
+/* =============== 1 · CONFIGURACIÓN =============== */
+const CLAVE='vam_v1';
+const VERSION_DATOS=2; // 1: versión inicial · 2: agrega alimentos, objetivos y configuración
+const DIMS=['Salud física','Salud mental y emocional','Espiritualidad','Finanzas','Desarrollo profesional','Relaciones','Desarrollo intelectual','Recreación','Desarrollo personal','Contribución'];
+const GRUPOS=['Pecho','Espalda','Hombros','Bíceps','Tríceps','Piernas','Glúteos','Abdomen','Cardio','Descanso'];
+const CATEGORIAS=['Alimentación','Vivienda','Transporte','Aprendizaje','Bienestar','Sueldo','ICREA','Otros'];
+const ICONO_CATEGORIA={'Alimentación':'cubiertos','Vivienda':'inicio','Transporte':'auto','Aprendizaje':'libro','Bienestar':'corazon','Sueldo':'efectivo','ICREA':'capas','Otros':'puntos'};
+const NUTRIENTES=[['prot','Proteínas'],['carb','Carbohidratos'],['fat','Grasas']];
+const MEDIDAS={kg:{nombre:'Peso',unidad:'kg'},fat:{nombre:'% Grasa',unidad:'%'},muscle:{nombre:'Músculo',unidad:'kg'}};
+const ANIMO=[['energy','Energía'],['focus','Enfoque'],['mood','Ánimo']];
+const MOVIMIENTOS_VISIBLES=8;
+const SESIONES_VISIBLES=8;
+const HORAS_ARCO_SUENO=12; // horas que llenan el arco del medidor de sueño
+// Frases tomadas de las referencias y principios del proyecto. Cambia una por día.
+const FRASES=[
+  'El equilibrio no es hacerlo todo perfecto, sino elegir hoy lo que realmente te acerca a la vida que quieres construir.',
+  'Reprogramar no significa fracasar. Significa adaptarse.',
+  'Mi capital trabaja hoy por la vida que quiero construir.',
+  'Actuar con enfoque, claridad y calma, confiando en el proceso y disfrutando el camino.',
+  'Organizar la vida para vivir mejor, no vivir para administrar la organización.'
+];
+
+/* =============== 2 · UTILIDADES =============== */
+const porId=i=>document.getElementById(i);
+const val=i=>(porId(i)||{}).value||'';
+// Campo numérico opcional: vacío devuelve null, que significa "sin dato" y no "cero".
+const numeroOpcional=i=>val(i)===''?null:+val(i);
+const numero=v=>Number.isFinite(+v)?+v:0;
+const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// Convierte en texto seguro lo que escribió el usuario.
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Números y dinero
+const num1=n=>String(Math.round(n*10)/10); // un decimal como máximo
+const conSigno=n=>(n>0?'+':n<0?'−':'')+num1(Math.abs(n));
+const dinero=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n||0);
+const dineroEntero=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(n||0);
+const dineroCorto=n=>new Intl.NumberFormat('es-MX',{notation:'compact',maximumFractionDigits:1}).format(n||0);
+const kilos=v=>+v>0?num1(+v)+' kg':'—';
+const promedio=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+const porcentaje=(parte,total)=>total>0?Math.round(parte/total*100):0;
+// Vacío se permite (sin dato); si hay valor, debe ir de 1 a 10.
+const escalaValida=v=>v===''||(+v>=1&&+v<=10);
+
+// Fechas, siempre como AAAA-MM-DD en hora local
+const hoy=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const mesActual=()=>hoy().slice(0,7);
+const sumarDias=(fecha,n)=>new Date(Date.parse(fecha)+n*86400000).toISOString().slice(0,10);
+const sumarMeses=(mes,n)=>{const [a,m]=mes.split('-').map(Number);return new Date(Date.UTC(a,m-1+n,1)).toISOString().slice(0,7);};
+const nombreMes=(mes,formato='long')=>new Date(mes+'-15T12:00').toLocaleDateString('es-MX',{month:formato});
+const fechaLarga=()=>new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+// Fecha corta; agrega el año solo cuando no es el actual.
+function fechaCorta(f){
+  if(!f)return '';
+  const formato={day:'numeric',month:'short'};
+  if(f.slice(0,4)!==hoy().slice(0,4))formato.year='2-digit';
+  return new Date(f+'T12:00').toLocaleDateString('es-MX',formato);
+}
+const porFecha=lista=>lista.slice().sort((a,b)=>a.date.localeCompare(b.date));
+const entreFechas=(lista,desde,hasta)=>lista.filter(r=>r.date>=desde&&r.date<=hasta);
+
+/* =============== 3 · DATOS =============== */
+// Estado de la pantalla: no se guarda, vuelve a su valor inicial al abrir la app.
+const ui={tab:'inicio',ejercicio:'',medida:'kg',diaComida:null,filtroMov:'todos',verTodos:false,periodo:'mes',objetivo:null,diaVisto:hoy()};
+
+function datosVacios(){
+  return {
+    version:VERSION_DATOS,
+    habits:[],habitLog:{},focus:{},tx:[],sleep:[],workouts:[],weight:[],mood:[],tasks:[],dims:{},notes:[],
+    food:[],  // {id,date,name,qty,kcal,prot,carb,fat}; null = sin dato
+    goals:[], // {id,name,target,saved}
+    config:completarConfig()
+  };
+}
+// Devuelve la configuración con todas sus claves; null = sin definir.
+function completarConfig(c){
+  const leer=(grupo,k)=>{const v=esObjeto(c)&&esObjeto(c[grupo])?c[grupo][k]:null;return v===null||v===''||!Number.isFinite(+v)?null:+v;};
+  return {
+    nutricion:{kcal:leer('nutricion','kcal'),prot:leer('nutricion','prot'),carb:leer('nutricion','carb'),fat:leer('nutricion','fat')},
+    saldoInicial:{efectivo:leer('saldoInicial','efectivo'),banco:leer('saldoInicial','banco')}
+  };
+}
+
+// Validación: evita que un archivo equivocado o dañado reemplace tus datos.
+const CON_FECHA=['tx','sleep','workouts','weight','mood','notes','food'];
+function esObjeto(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
+function registroValido(r,conFecha){
+  return esObjeto(r)&&/^[\w-]+$/.test(String(r.id))&&(!conFecha||/^\d{4}-\d{2}-\d{2}$/.test(r.date));
+}
+function seccionValida(clave,valor,modelo){
+  if(!Array.isArray(modelo))return esObjeto(valor);
+  return Array.isArray(valor)&&valor.every(r=>registroValido(r,CON_FECHA.includes(clave)));
+}
+/* Valida y migra. Devuelve los datos completos en la versión actual o null si no son de esta app.
+   De la versión 1 a la 2 solo se agregan claves: ningún registro anterior se toca. */
+function normalizar(d){
+  const base=datosVacios();
+  const claves=Object.keys(base).filter(k=>k!=='version');
+  if(!esObjeto(d)||!claves.some(k=>k in d))return null;
+  if(!claves.every(k=>!(k in d)||seccionValida(k,d[k],base[k])))return null;
+  const evaluaciones=Object.values(d.dims||{});
+  if(!evaluaciones.every(h=>Array.isArray(h)&&h.every(r=>registroValido(r,true))))return null;
+  return Object.assign(base,d,{version:Math.max(VERSION_DATOS,numero(d.version)),config:completarConfig(d.config)});
+}
+
+// Aparta una copia exacta de lo guardado sin reemplazar una copia anterior.
+function apartarCopia(nombre,crudo){
+  try{if(localStorage.getItem(nombre)===null)localStorage.setItem(nombre,crudo);}catch(e){}
+}
+function cargar(){
+  let crudo=null;
+  try{crudo=localStorage.getItem(CLAVE);}catch(e){}
+  if(!crudo)return datosVacios();
+  try{
+    const original=JSON.parse(crudo), datos=normalizar(original);
+    if(datos){
+      if(numero(original.version)<VERSION_DATOS)apartarCopia(CLAVE+'_antes_v'+VERSION_DATOS,crudo);
+      return datos;
+    }
+  }catch(e){}
+  apartarCopia(CLAVE+'_danado_'+Date.now(),crudo);
+  return datosVacios();
+}
+let db=cargar();
+
+// Devuelve true si se guardó. Si falla, vuelve a lo último guardado.
+function guardarDatos(){
+  try{localStorage.setItem(CLAVE,JSON.stringify(db));return true;}
+  catch(e){db=cargar();avisar('No pude guardar. Revisa el almacenamiento del navegador.');return false;}
+}
+// Guarda, redibuja y avisa. "limpiar" es el prefijo de los campos que deben volver a su valor inicial.
+function guardar(mensaje,limpiar){
+  const ok=guardarDatos();
+  refrescar(ok?limpiar:null);
+  if(ok&&mensaje)avisar(mensaje);
+  return ok;
+}
+// Redibuja la pestaña sin perder lo que estabas escribiendo ni cerrar lo que tenías abierto.
+function refrescar(limpiar){
+  const escrito={};
+  const abiertos=[...document.querySelectorAll('#main details[open]')].map(d=>d.id);
+  document.querySelectorAll('#main input[id]:not([type=file]),#main select[id],#main textarea[id]').forEach(c=>{
+    if(!limpiar||!c.id.startsWith(limpiar))escrito[c.id]=c.value;
+  });
+  dibujar();
+  for(const i in escrito){const c=porId(i);if(c)c.value=escrito[i];}
+  abiertos.forEach(i=>{const d=porId(i);if(d)d.open=true;});
+}
+// Cambia un dato de la pantalla (filtro, periodo, selección) y redibuja.
+function elegir(clave,valor){ui[clave]=valor;refrescar();}
+function borrar(coleccion,i){
+  if(!confirm('¿Borrar este registro?'))return;
+  db[coleccion]=db[coleccion].filter(x=>x.id!==i);
+  guardar();
+}
+
+/* =============== 4 · PIEZAS VISUALES =============== */
+const ICONOS={
+  // Navegación
+  inicio:'<path d="m3 11 9-8 9 8M5.5 9.5V21h13V9.5M10 21v-6h4v6"/>',
+  finanzas:'<path d="M4 20v-6h3v6zM10.5 20V9h3v11zM17 20V4h3v16zM2 20h20"/>',
+  salud:'<path d="M8 12h8M5 7v10M8 5v14M16 5v14M19 7v10M2.5 10v4M21.5 10v4"/>',
+  tareas:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',
+  dims:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>',
+  pensadero:'<path d="M9 18h6M10 21h4M8.5 15C6.7 13.7 6 11.9 6 10a6 6 0 0 1 12 0c0 1.9-.7 3.7-2.5 5z"/>',
+  // General
+  meta:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  habito:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  corazon:'<path d="M12 20S3.5 15 3.5 8.8A4.5 4.5 0 0 1 12 6.7a4.5 4.5 0 0 1 8.5 2.1C20.5 15 12 20 12 20z"/>',
+  pluma:'<path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/>',
+  mas:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  respaldo:'<path d="M12 3v11M8 10l4 4 4-4M4 16v4h16v-4"/>',
+  puntos:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3"/>',
+  libro:'<path d="M12 6C9.5 4.5 6 4.5 3 5.5V19c3-1 6.5-1 9 .5 2.5-1.5 6-1.5 9-.5V5.5c-3-1-6.5-1-9 .5zM12 6v13.5"/>',
+  capas:'<path d="m12 3 9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
+  // Salud
+  peso:'<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8 9a5.5 5.5 0 0 1 8 0l-2 2.5h-4z"/>',
+  luna:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+  persona:'<circle cx="12" cy="7.5" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7z"/>',
+  manzana:'<path d="M12 8c-2-1.5-7-1.5-7 4.5C5 17 8 21 10 21c1 0 1.2-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8.5C19 6.5 14 6.5 12 8zM12 8c0-2.5 1-4.5 3.5-5"/>',
+  // Finanzas
+  flujo:'<path d="M7 20V5M3.5 8.5 7 5l3.5 3.5M17 4v15M13.5 15.5 17 19l3.5-3.5"/>',
+  monedas:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  sube:'<path d="m3 17 6-6 4 4 8-9M15.5 6H21v5.5"/>',
+  baja:'<path d="m3 7 6 6 4-4 8 9M15.5 18H21v-5.5"/>',
+  cartera:'<path d="M4 7.5V18a2 2 0 0 0 2 2h14V8H5.5A1.75 1.75 0 0 1 5.5 4.5H18V8M16 14h.01"/>',
+  efectivo:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 12h.01M18 12h.01"/>',
+  banco:'<path d="m3 9 9-6 9 6zM5 9v8M9.7 9v8M14.3 9v8M19 9v8M3 20h18M4 17h16"/>',
+  cubiertos:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3z"/>',
+  auto:'<path d="M3 16v-4l2.5-5.5h13L21 12v4zM3 12h18M7 16v2.5M17 16v2.5"/>'
+};
+const icono=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n]||''}</svg>`;
+const titulo=(ico,texto,extra='')=>`<div class="titulo">${icono(ico)}<h2>${texto}</h2>${extra}</div>`;
+const vacio=(ico,mensaje)=>`<div class="vacio">${icono(ico)}<span>${mensaje}</span></div>`;
+const barra=(pct,clase='')=>`<div class="bar"><div class="${clase}" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div>`;
+const cifra=(nombre,valor,nota='')=>`<div><div class="muted">${nombre}</div><div class="big">${valor}</div>${nota?`<div class="muted">${nota}</div>`:''}</div>`;
+const botonBorrar=(coleccion,i,que)=>`<button class="mini sec" aria-label="Borrar ${que}" onclick="borrar('${coleccion}','${i}')">×</button>`;
+const filaBorrable=(coleccion,i,texto)=>`<div class="row"><span class="texto">${esc(texto)}</span>${botonBorrar(coleccion,i,'registro')}</div>`;
+const filaDato=(nombre,valor)=>`<div class="row"><span>${nombre}</span><b>${valor}</b></div>`;
+const indicador=(ico,nombre,valor,nota,clase='')=>`<div class="card"><div class="loseta">${icono(ico)}</div><div><div class="muted">${nombre}</div><div class="big ${clase}">${valor}</div><div class="muted">${nota}</div></div></div>`;
+const historial=(i,filas)=>filas.length?`<details class="plegable" id="${i}"><summary>Historial reciente (${filas.length})</summary>${filas.join('')}</details>`:'';
+// Formulario que se abre con un botón; "principal" lo pinta en verde bosque.
+const registrar=(i,texto,campos,principal=false)=>`<details class="registrar ${principal?'principal':''}" id="${i}"><summary>${icono('mas')}${texto}</summary><div class="forma">${campos}</div></details>`;
+// Grupo de botones. "opciones" es [[valor, texto], …] y "clave" una clave de ui.
+const selector=(clave,opciones)=>`<div class="opciones">${opciones.map(([v,texto])=>`<button class="${ui[clave]===v?'on':''}" aria-pressed="${ui[clave]===v}" onclick="elegir('${clave}','${v}')">${texto}</button>`).join('')}</div>`;
+
+function campoNumero(i,texto,extra=''){
+  return `<input id="${i}" type="number" inputmode="decimal" step="any" min="0" aria-label="${texto}" placeholder="${texto}" ${extra}>`;
+}
+function campoFecha(i){return `<input id="${i}" type="date" aria-label="Fecha" value="${hoy()}">`;}
+
+function paisaje(conSol){
+  const sol='<circle cx="560" cy="52" r="34" fill="var(--dorado)" opacity=".16"/><circle cx="560" cy="52" r="19" fill="var(--dorado)" opacity=".6"/>';
+  return `<svg class="paisaje" viewBox="0 ${conSol?-30:0} 800 ${conSol?140:110}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${conSol?sol:''}
+    <path fill="var(--cerro1)" d="M0 66 90 40l70 18 110-30 90 28 80-20 110 26 100-30 90 26 60-14v66H0z"/>
+    <path fill="var(--cerro2)" d="M0 84q110-40 230-14t240-6 180-2 150-14v62H0z"/>
+    <path fill="var(--cerro3)" d="M0 98q140-30 300-8t280-8 220 0v28H0z"/>
+    <path fill="var(--cerro4)" d="M0 110v-4q180-16 380-4t420-10v18z"/></svg>`;
+}
+const portada=(nombre,lema)=>`<div class="hero portada">${paisaje(true)}<div class="muted">${fechaLarga()}</div><h2>${nombre}</h2><div class="lema">${lema}</div></div>`;
+
+function avisar(mensaje){
+  const t=porId('toast');
+  t.textContent=mensaje;t.style.opacity=1;
+  clearTimeout(avisar.reloj);
+  avisar.reloj=setTimeout(()=>{t.style.opacity=0;},1800);
+}
+
+/* =============== 5 · GRÁFICAS (solo dibujan registros reales) =============== */
+/* Medidor circular. "fraccion" va de 0 a 1 o es null (sin dato); "apertura" 1 = círculo completo, .7 = arco. */
+function medidor({fraccion,texto,nota,etiqueta,apertura=1}){
+  const largo=2*Math.PI*48, arco=largo*apertura, giro=apertura===1?-90:144;
+  const aro=(color,l)=>`<circle cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${l.toFixed(1)} ${largo.toFixed(1)}" transform="rotate(${giro} 60 60)"/>`;
+  return `<svg class="medidor" viewBox="0 0 120 ${apertura===1?120:108}" role="img" aria-label="${etiqueta}">
+    ${aro('var(--salvia)',arco)}${fraccion>0?aro('var(--olivo)',arco*Math.min(1,fraccion)):''}
+    <text x="60" y="${nota?64:68}" style="font-size:${texto.length>5?20:26}px;font-weight:600">${texto}</text>
+    <text x="60" y="82" style="font-size:12px">${nota}</text></svg>`;
+}
+const medidorBienestar=v=>medidor({fraccion:v===null?null:v/10,texto:v===null?'—':num1(v),nota:'/10',apertura:.7,
+  etiqueta:`Bienestar: ${v===null?'sin registro':num1(v)+' de 10'}`});
+
+// Deja un valor por día. "combinar" decide cuál queda si hay varios (por defecto, el último).
+function unoPorDia(puntos,combinar=(a,b)=>b){
+  const dias={};
+  porFecha(puntos).forEach(p=>{dias[p.date]=p.date in dias?combinar(dias[p.date],p.v):p.v;});
+  return Object.keys(dias).sort().map(date=>({date,v:dias[date]}));
+}
+/* Línea de evolución con los últimos 30 días que tienen registro.
+   "puntos" es [{date,v}]; "limites" es [mínimo,máximo] opcional. */
+function graficaLinea(puntos,unidad,{limites,combinar}={}){
+  const dias=unoPorDia(puntos,combinar).slice(-30);
+  if(dias.length<2)return vacio('sube',dias.length?'Con un registro más, en otro día, verás aquí tu evolución.':'Todavía no hay registros para graficar.');
+  const vals=dias.map(d=>d.v), t=dias.map(d=>Date.parse(d.date)), fin=dias.length-1;
+  let [min,max]=limites||[Math.min(...vals),Math.max(...vals)];
+  if(min===max){min-=1;max+=1;}
+  const xy=vals.map((v,i)=>[(t[i]-t[0])/(t[fin]-t[0])*100,(max-v)/(max-min)*100].map(n=>+n.toFixed(2)));
+  const linea=xy.map(p=>p.join(',')).join(' ');
+  const nodos=xy.map((p,i)=>`<span class="nodo ${i===fin?'ultimo':''}" style="left:${p[0]}%;top:${p[1]}%" title="${fechaCorta(dias[i].date)}: ${num1(vals[i])} ${unidad}"></span>`).join('');
+  return `<div class="grafica" role="img" aria-label="Evolución del ${fechaCorta(dias[0].date)} al ${fechaCorta(dias[fin].date)}: de ${num1(vals[0])} a ${num1(vals[fin])} ${unidad}">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100M0 50H100M0 100H100" stroke="var(--borde)" vector-effect="non-scaling-stroke"/>
+    <polygon points="0,100 ${linea} 100,100" fill="var(--olivo)" opacity=".14"/>
+    <polyline points="${linea}" fill="none" stroke="var(--olivo)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${nodos}
+    <span class="eje ey" style="top:0">${num1(max)}</span><span class="eje ey" style="top:50%">${num1((max+min)/2)}</span><span class="eje ey" style="top:100%">${num1(min)}</span>
+    <span class="eje ex" style="left:0">${fechaCorta(dias[0].date)}</span><span class="eje ex" style="right:0">${fechaCorta(dias[fin].date)}</span></div>`;
+}
+// Marcas redondas (0, 500, 1000…) que cubren del mínimo al máximo.
+function marcasEje(min,max){
+  const bruto=(max-min||1)/4, magnitud=10**Math.floor(Math.log10(bruto));
+  const paso=[1,2,2.5,5,10].find(f=>f*magnitud>=bruto)*magnitud;
+  const marcas=[];
+  for(let k=Math.floor(min/paso);k<=Math.ceil(max/paso);k++)marcas.push(k*paso);
+  return marcas;
+}
+/* Barras de ingresos y gastos con la línea del flujo acumulado. Todo comparte la misma escala en pesos.
+   "grupos" es [{nombre,ing,gas,acumulado}]; acumulado null = periodo que aún no llega. */
+function graficaFlujo(grupos){
+  const acumulados=grupos.map(g=>g.acumulado).filter(v=>v!==null);
+  const marcas=marcasEje(Math.min(0,...acumulados),Math.max(...acumulados,...grupos.flatMap(g=>[g.ing,g.gas])));
+  const min=marcas[0], max=marcas[marcas.length-1];
+  const y=v=>+((max-v)/(max-min)*100).toFixed(2), x=i=>+((i+.5)/grupos.length*100).toFixed(2);
+  const columna=(clase,nombre,v,i)=>v>0?`<span class="barra ${clase}" style="left:${x(i)}%;top:${y(v)}%;height:${(y(0)-y(v)).toFixed(2)}%" title="${nombre} ${grupos[i].nombre}: ${dinero(v)}"></span>`:'';
+  const barras=grupos.map((g,i)=>columna('ingreso','Ingresos',g.ing,i)+columna('gasto','Gastos',g.gas,i)+`<span class="eje ex centro" style="left:${x(i)}%">${g.nombre}</span>`).join('');
+  const puntos=acumulados.map((v,i)=>[x(i),y(v)]);
+  const nodos=puntos.map((p,i)=>`<span class="nodo" style="left:${p[0]}%;top:${p[1]}%" title="Flujo acumulado ${grupos[i].nombre}: ${dinero(acumulados[i])}"></span>`).join('');
+  return `<div class="grafica flujo" role="img" aria-label="Ingresos, gastos y flujo acumulado. Las cifras exactas están en la tabla Ver cifras.">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${marcas.map(m=>`M0 ${y(m)}H100`).join('')}" stroke="var(--borde)" vector-effect="non-scaling-stroke"/></svg>${barras}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="pointer-events:none"><polyline points="${puntos.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--texto)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${nodos}
+    ${marcas.map(m=>`<span class="eje ey" style="top:${y(m)}%">${dineroCorto(m)}</span>`).join('')}</div>
+    <div class="leyenda"><span><i></i>Ingresos</span><span><i class="gasto"></i>Gastos</span><span><i class="linea"></i>Flujo acumulado</span></div>`;
+}
+/* Gráfica circular. "partes" es [{nombre,v,color,pct}]. Las partes de 7% o más llevan su porcentaje escrito. */
+function graficaDona(partes,total,nota){
+  const r=38, largo=2*Math.PI*r, hueco=partes.length>1?1:0;
+  let inicio=0;
+  const arcos=partes.map(p=>{
+    const tramo=p.v/total*largo, desde=inicio, medio=(inicio+tramo/2)/r-Math.PI/2;
+    inicio+=tramo;
+    const texto=p.pct>=7?`<text x="${(50+r*Math.cos(medio)).toFixed(1)}" y="${(50+r*Math.sin(medio)).toFixed(1)}">${p.pct}%</text>`:'';
+    return {aro:`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${p.color}" stroke-width="18" stroke-dasharray="${Math.max(.6,tramo-hueco).toFixed(2)} ${largo.toFixed(2)}" stroke-dashoffset="${(-desde).toFixed(2)}" transform="rotate(-90 50 50)"><title>${esc(p.nombre)}: ${dinero(p.v)} (${p.pct}%)</title></circle>`,texto};
+  });
+  return `<figure><svg viewBox="0 0 100 100" role="img" aria-label="Distribución de gastos por categoría. El detalle está en la lista.">${arcos.map(a=>a.aro).join('')}${arcos.map(a=>a.texto).join('')}</svg>
+    <div class="centro"><div class="big">${dineroEntero(total)}</div><div class="muted">${nota}</div></div></figure>`;
+}
+
+/* =============== 6 · INICIO =============== */
+// Última evaluación de cada dimensión y su cambio contra la anterior.
+function resumenDims(){
+  return DIMS.map(nombre=>{
+    const h=db.dims[nombre]||[], u=h[h.length-1], p=h[h.length-2];
+    return {nombre,valor:u?+u.score:null,cambio:u&&p?Math.round((u.score-p.score)*10)/10:null};
+  });
+}
+/* Rueda de vida: solo dibuja lo evaluado. Una dimensión sin evaluar no cuenta como cero. */
+const ETIQUETAS=[['Salud','física'],['Salud mental','y emocional'],['Espiritualidad'],['Finanzas'],['Desarrollo','profesional'],['Relaciones'],['Desarrollo','intelectual'],['Recreación'],['Desarrollo','personal'],['Contribución']];
+const RUEDA={cx:180,cy:160,R:92};
+function puntoRueda(i,radio){
+  const a=i*Math.PI/5;
+  return [+(RUEDA.cx+radio*Math.sin(a)).toFixed(1),+(RUEDA.cy-radio*Math.cos(a)).toFixed(1)];
+}
+function etiquetaRueda(d,i){
+  const [x,y]=puntoRueda(i,RUEDA.R+13), lineas=ETIQUETAS[i];
+  const ancla=i===0||i===5?'middle':i<5?'start':'end';
+  const y0=i===0?y-lineas.length*13:i===5?y+8:y-(lineas.length-1)*6.5-2;
+  const renglon=(texto,k,clase='')=>`<tspan ${clase} x="${x}" y="${(y0+k*13).toFixed(1)}">${texto}</tspan>`;
+  return `<text text-anchor="${ancla}">${lineas.map((l,k)=>renglon(l,k)).join('')}${renglon(d.valor===null?'—':num1(d.valor),lineas.length,'class="num"')}</text>`;
+}
+function areaRueda(pts,completa){
+  if(completa)return `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="var(--olivo)" fill-opacity=".25" stroke="var(--olivo)" stroke-width="2" stroke-linejoin="round"/>`;
+  // Si faltan evaluaciones, solo une dimensiones vecinas que sí tienen valor.
+  return pts.map((p,i)=>{
+    const q=pts[(i+1)%pts.length];
+    return p&&q?`<path d="M${p.join(' ')}L${q.join(' ')}" stroke="var(--olivo)" stroke-width="2" stroke-linecap="round"/>`:'';
+  }).join('');
+}
+function rueda(dims){
+  const {cx,cy,R}=RUEDA;
+  const con=dims.filter(d=>d.valor!==null), completa=con.length===dims.length;
+  const prom=con.length?num1(promedio(con.map(d=>d.valor))):'—';
+  const pts=dims.map((d,i)=>d.valor===null?null:puntoRueda(i,R*d.valor/10));
+  const aros=[2.5,5,7.5,10].map(v=>`<circle cx="${cx}" cy="${cy}" r="${R*v/10}" fill="none" stroke="var(--borde)"/>`).join('');
+  const ejes=dims.map((d,i)=>`<path d="M${cx} ${cy}L${puntoRueda(i,R).join(' ')}" stroke="var(--borde)"/>`).join('');
+  const nodos=pts.map(p=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--olivo)" stroke="var(--card)" stroke-width="2"/>`:'').join('');
+  return `<svg class="rueda" viewBox="0 8 360 296" role="img" aria-label="Rueda de vida. Promedio ${prom} de 10, con ${con.length} de 10 dimensiones evaluadas.">
+    ${aros}${ejes}${areaRueda(pts,completa)}${nodos}
+    <circle cx="${cx}" cy="${cy}" r="23" fill="var(--card)" stroke="var(--borde)"/>
+    <text x="${cx}" y="${cy+3}" text-anchor="middle" style="font-size:19px;font-weight:600">${prom}</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" style="font-size:9px">/10</text>${dims.map(etiquetaRueda).join('')}</svg>
+    ${completa?'':`<div class="muted" style="text-align:center">${con.length} de 10 evaluadas. Evalúa a tu ritmo en Dimensiones.</div>`}`;
+}
+function filaDim(d){
+  const c=d.cambio;
+  const cambio=!c?'<span class="muted">–</span>':c>0?`<span class="pos">▲</span> ${num1(c)}`:`<span class="neg">▼</span> ${num1(-c)}`;
+  return `<div class="dim"><span>${d.nombre}</span><span class="der">${d.valor===null?'—':num1(d.valor)+'/10'}</span>${barra((d.valor||0)*10,c<0?'oro':'')}<span class="der">${cambio}</span></div>`;
+}
+
+function tarjetaHabitos(){
+  const hechosHoy=db.habitLog[hoy()]||{}, total=db.habits.length;
+  const hechos=db.habits.filter(h=>hechosHoy[h.id]).length, pct=porcentaje(hechos,total);
+  const filas=db.habits.map(h=>`<div class="row"><label class="marcar"><input type="checkbox" class="chk" ${hechosHoy[h.id]?'checked':''} onchange="alternarHabito('${h.id}')"><span>${esc(h.name)}</span></label><button class="mini sec" aria-label="Quitar hábito" onclick="quitarHabito('${h.id}')">×</button></div>`).join('');
+  return `<div class="card c-habitos">${titulo('habito','Hábitos de hoy',total?`<span>${hechos} de ${total} <span class="muted">(${pct}%)</span></span>`:'')}
+    ${total?barra(pct)+filas:vacio('habito','Aún no tienes hábitos. Agrega el primero aquí abajo.')}
+    <div class="nuevo-habito"><input id="nh" class="sin-margen" aria-label="Nuevo hábito" placeholder="Nuevo hábito"><button class="sec" onclick="agregarHabito()">Agregar</button></div></div>`;
+}
+function resumenBienestar(){
+  const m=porFecha(db.mood).pop(), sueno=suenoSemanal();
+  const nota=!m?'Registra cómo te sientes en Salud':m.date===hoy()?'Registro de hoy':'Último registro: '+fechaCorta(m.date);
+  return `<div class="card">${titulo('corazon','Bienestar')}
+    <div class="bienestar">${medidorBienestar(m?promedioBienestar(m):null)}<div>${filasAnimo(m)}${filaDato('Sueño',sueno===null?'—':num1(sueno)+' h')}</div></div>
+    <div class="muted" style="margin-top:8px">${nota}. Sueño: promedio de los últimos 7 días.</div></div>`;
+}
+function resumenBalance(){
+  const {ing,gas}=totalesMes(mesActual());
+  return `<div class="card">${titulo('finanzas','Balance de '+nombreMes(mesActual()))}
+    <div class="big ${ing-gas<0?'neg':''}">${dinero(ing-gas)}</div>
+    <div class="row"><span class="muted">Ingresos</span><span>${dinero(ing)}</span></div>
+    <div class="row"><span class="muted">Gastos</span><span>${dinero(gas)}</span></div></div>`;
+}
+function resumenPeso(){
+  const {ultimo,cambio,date}=medidaReciente('kg');
+  const nota=ultimo===null?'Sin registro. Agrégalo en Salud.':fechaCorta(date)+(cambio===null?'':` · ${conSigno(cambio)} kg contra el registro anterior`);
+  return `<div class="card">${titulo('peso','Peso')}<div class="big">${ultimo===null?'—':num1(ultimo)+' kg'}</div><div class="muted">${nota}</div></div>`;
+}
+function tarjetaRespaldo(){
+  return `<div class="card c-respaldo">${titulo('respaldo','Copia de seguridad')}
+    <div class="muted">Tus datos viven solo en este dispositivo. Exporta un respaldo cada semana.</div>
+    <div class="acciones"><button onclick="exportarRespaldo()">Exportar respaldo</button>
+    <button class="sec" onclick="porId('imp').click()">Importar respaldo</button>
+    <input type="file" id="imp" accept="application/json,.json" hidden onchange="importarRespaldo(event)"></div></div>`;
+}
+function vistaInicio(){
+  const dims=resumenDims();
+  const frase=FRASES[Math.floor(Date.parse(hoy())/86400000)%FRASES.length];
+  return `<div class="hero">${paisaje(true)}
+    <div class="saludo"><span>Hola, volvamos a ti</span><span>${fechaLarga()}</span></div>
+    <h2>Quiero ser una persona <em>excepcional</em></h2>
+    <div class="lema">Tu vida. Tu dirección. Tu ritmo.</div></div>
+  <div class="tablero">
+    ${tarjetaHabitos()}
+    <div class="card c-rueda">${titulo('dims','Mi rueda de vida')}${rueda(dims)}</div>
+    <div class="card c-dims">${titulo('finanzas','Evolución de mis diez dimensiones')}${dims.map(filaDim).join('')}
+      <div class="muted" style="margin-top:6px">El cambio compara tus dos últimas evaluaciones.</div></div>
+    ${resumenBienestar()}
+    <div class="card reflexion">${titulo('pluma','Reflexión del día')}<blockquote>${frase}</blockquote>${paisaje(false)}</div>
+    ${resumenBalance()}
+    ${resumenPeso()}
+    ${tarjetaRespaldo()}
+  </div>`;
+}
+function alternarHabito(i){
+  const dia=db.habitLog[hoy()]=db.habitLog[hoy()]||{};
+  dia[i]=!dia[i];
+  guardar();
+}
+function agregarHabito(){
+  const name=val('nh').trim();
+  if(!name){avisar('Escribe el hábito');return;}
+  db.habits.push({id:nuevoId(),name});
+  guardar('Hábito agregado','nh');
+}
+function quitarHabito(i){
+  if(!confirm('¿Quitar este hábito? Se conserva su historial.'))return;
+  db.habits=db.habits.filter(h=>h.id!==i);
+  guardar();
+}
+
+/* Enfoque fijo. Vive fuera de <main>, así que lo escrito sin guardar se conserva al cambiar de pestaña. */
+function cargarEnfoque(){
+  const f=db.focus[hoy()];
+  porId('fo-p').value=f&&f.p||'';
+  porId('fo-s').value=f&&f.s||'';
+  marcarEnfoque(!!f);
+}
+function marcarEnfoque(guardado){
+  const b=porId('fo-b');
+  b.disabled=guardado;
+  b.textContent=guardado?'Guardado':'Guardar';
+}
+function guardarEnfoque(){
+  db.focus[hoy()]={p:val('fo-p').trim(),s:val('fo-s').trim()};
+  if(guardar('Enfoque guardado'))cargarEnfoque();
+}
+
+/* =============== 7 · FINANZAS =============== */
+/* ---- Cálculos ---- */
+const sumaTipo=(lista,tipo)=>lista.filter(x=>x.type===tipo).reduce((a,x)=>a+(+x.amount),0);
+const totales=lista=>({ing:sumaTipo(lista,'ingreso'),gas:sumaTipo(lista,'gasto')});
+const movimientosMes=mes=>db.tx.filter(x=>x.date.startsWith(mes));
+const totalesMes=mes=>totales(movimientosMes(mes));
+// Capital de un lugar = lo que ya tenías (saldo inicial) + ingresos − gastos.
+function capitalEn(lugar){
+  const {ing,gas}=totales(db.tx.filter(x=>x.place===lugar));
+  return numero(db.config.saldoInicial[lugar])+ing-gas;
+}
+const haySaldoInicial=()=>Object.values(db.config.saldoInicial).some(v=>v!==null);
+const totalApartado=()=>db.goals.reduce((a,g)=>a+numero(g.saved),0);
+
+/* ---- Indicadores y ubicación ---- */
+function indicadoresFinanzas(){
+  const total=capitalEn('efectivo')+capitalEn('banco'), apartado=totalApartado(), disponible=total-apartado;
+  const mes=mesActual(), anterior=sumarMeses(mes,-1), actual=totalesMes(mes), previo=totalesMes(anterior);
+  const hayAnterior=movimientosMes(anterior).length>0;
+  const nota=v=>hayAnterior?`${nombreMes(anterior)}: ${dinero(v)}`:`en ${nombreMes(mes)}`;
+  const notaDisponible=!apartado?'sin dinero apartado':disponible<0?'apartaste más de lo que tienes':`${dinero(apartado)} en objetivos`;
+  return `<div class="indicadores">
+    ${indicador('monedas','Capital total',dinero(total),haySaldoInicial()?'incluye saldo inicial':'solo movimientos registrados',total<0?'neg':'')}
+    ${indicador('sube','Ingresos del mes',dinero(actual.ing),nota(previo.ing))}
+    ${indicador('baja','Gastos del mes',dinero(actual.gas),nota(previo.gas))}
+    ${indicador('cartera','Disponible',dinero(disponible),notaDisponible,disponible<0?'neg':'')}</div>`;
+}
+function formaSaldoInicial(){
+  const ini=db.config.saldoInicial;
+  const resumen=haySaldoInicial()?dinero(numero(ini.efectivo)+numero(ini.banco)):'sin definir';
+  return `<details class="plegable" id="d-inicial"><summary>Saldo inicial: ${resumen}</summary>
+    <div class="muted" style="margin:4px 0 8px">El dinero que ya tenías antes de tu primer movimiento. Se suma al capital, pero no cuenta como ingreso. Si ya lo anotaste como ingreso, no lo repitas aquí.</div>
+    <div class="forma"><label class="campo">Efectivo${campoNumero('si-ef','Saldo inicial en efectivo',`value="${ini.efectivo??''}"`)}</label>
+    <label class="campo">Banco${campoNumero('si-ba','Saldo inicial en banco',`value="${ini.banco??''}"`)}</label>
+    <button class="todo" onclick="guardarSaldoInicial()">Guardar saldo inicial</button></div></details>`;
+}
+function tarjetaUbicacion(){
+  const ef=capitalEn('efectivo'), ba=capitalEn('banco');
+  const conReparto=ef>=0&&ba>=0&&ef+ba>0; // con saldos negativos un porcentaje no tendría sentido
+  const lugar=(ico,nombre,v,clase)=>{
+    const pct=porcentaje(v,ef+ba);
+    return `<div class="lugar">${icono(ico)}<span>${nombre}</span><b class="${v<0?'neg':''}">${dinero(v)}</b>${conReparto?`<span class="pildora">${pct}%</span>${barra(pct,clase)}`:''}</div>`;
+  };
+  return `<div class="card f-ubicacion">${titulo('capas','Ubicación del dinero')}
+    ${lugar('efectivo','Efectivo',ef,'oro')}${lugar('banco','Cuentas bancarias',ba,'')}${formaSaldoInicial()}</div>`;
+}
+function guardarSaldoInicial(){
+  const efectivo=numeroOpcional('si-ef'), banco=numeroOpcional('si-ba');
+  if(efectivo<0||banco<0){avisar('El saldo inicial no puede ser negativo');return;}
+  db.config.saldoInicial={efectivo,banco};
+  guardar('Saldo inicial guardado','si-');
+}
+
+/* ---- Análisis ---- */
+// Divide el mes en cuatro tramos: días 1–7, 8–14, 15–21 y del 22 al final.
+function gruposSemanas(){
+  const mes=mesActual(), tx=movimientosMes(mes), dia=+hoy().slice(8);
+  const ultimo=+sumarDias(sumarMeses(mes,1)+'-01',-1).slice(8);
+  return [[1,7],[8,14],[15,21],[22,ultimo]].map(([a,b])=>{
+    const tramo=tx.filter(x=>{const d=+x.date.slice(8);return d>=a&&d<=b;});
+    return {nombre:`${a}–${b}`,...totales(tramo),futuro:a>dia&&!tramo.length};
+  });
+}
+function gruposMeses(){
+  return [-5,-4,-3,-2,-1,0].map(n=>{
+    const mes=sumarMeses(mesActual(),n);
+    return {nombre:nombreMes(mes,'short'),...totalesMes(mes),futuro:false};
+  });
+}
+function conAcumulado(grupos){
+  let suma=0;
+  return grupos.map(g=>{suma+=g.ing-g.gas;return {...g,acumulado:g.futuro?null:suma};});
+}
+function tablaFlujo(grupos){
+  const filas=grupos.map(g=>`<tr><td>${g.nombre}</td><td class="der">${dinero(g.ing)}</td><td class="der">${dinero(g.gas)}</td><td class="der"><b>${dinero(g.ing-g.gas)}</b></td></tr>`).join('');
+  return `<details class="plegable" id="d-flujo"><summary>Ver cifras</summary><table class="tabla"><thead><tr><th>${ui.periodo==='mes'?'Días':'Mes'}</th><th class="der">Ingresos</th><th class="der">Gastos</th><th class="der">Flujo</th></tr></thead><tbody>${filas}</tbody></table></details>`;
+}
+function tarjetaAnalisis(){
+  const grupos=conAcumulado(ui.periodo==='mes'?gruposSemanas():gruposMeses());
+  const hayDatos=grupos.some(g=>g.ing||g.gas);
+  return `<div class="card f-analisis">${titulo('finanzas','Análisis financiero')}
+    ${selector('periodo',[['mes','Este mes'],['semestre','6 meses']])}
+    ${hayDatos?graficaFlujo(grupos)+tablaFlujo(grupos):vacio('finanzas','Todavía no hay movimientos en este periodo.')}</div>`;
+}
+
+/* ---- Distribución por categoría ---- */
+// Gastos del mes agrupados, en el orden fijo de CATEGORIAS para que cada una conserve su color.
+function gastosPorCategoria(){
+  const suma={};
+  movimientosMes(mesActual()).filter(x=>x.type==='gasto').forEach(x=>{
+    const c=CATEGORIAS.includes(x.cat)?x.cat:'Otros';
+    suma[c]=(suma[c]||0)+(+x.amount);
+  });
+  const total=Object.values(suma).reduce((a,b)=>a+b,0);
+  const partes=CATEGORIAS.filter(c=>suma[c]>0).map(c=>({nombre:c,v:suma[c],pct:porcentaje(suma[c],total),color:`var(--cat-${CATEGORIAS.indexOf(c)+1})`}));
+  return {total,partes};
+}
+function tarjetaDistribucion(){
+  const {total,partes}=gastosPorCategoria();
+  const filas=partes.map(p=>`<div class="categoria"><i style="background:${p.color}"></i>${icono(ICONO_CATEGORIA[p.nombre])}<span>${p.nombre}</span><b class="der">${dinero(p.v)}</b><span class="der muted">${p.pct}%</span></div>`).join('');
+  const contenido=partes.length?`<div class="dona">${graficaDona(partes,total,'gastos de '+nombreMes(mesActual()))}<div class="detalle">${filas}</div></div>`
+    :vacio('meta','Sin gastos este mes. Al registrar uno verás aquí su distribución.');
+  return `<div class="card f-distribucion">${titulo('meta','Distribución por categoría')}${contenido}</div>`;
+}
+
+/* ---- Movimientos ---- */
+function filaMovimiento(x){
+  const entra=x.type==='ingreso';
+  return `<div class="row">${icono(ICONO_CATEGORIA[x.cat]||'puntos')}<div class="texto"><div>${esc(x.desc||x.cat)}</div><div class="muted">${fechaCorta(x.date)} · ${esc(x.cat)} · ${esc(x.place)}</div></div>
+    <div class="monto ${entra?'pos':'neg'}">${entra?'+':'−'}${dinero(+x.amount)}</div>${botonBorrar('tx',x.id,'movimiento')}</div>`;
+}
+function tarjetaMovimientos(){
+  const tx=porFecha(db.tx).reverse().filter(x=>ui.filtroMov==='todos'||x.type===ui.filtroMov);
+  const visibles=ui.verTodos?tx:tx.slice(0,MOVIMIENTOS_VISIBLES);
+  const boton=tx.length>MOVIMIENTOS_VISIBLES?`<button class="sec ver-mas" onclick="elegir('verTodos',${!ui.verTodos})">${ui.verTodos?'Ver solo los recientes':`Ver los ${tx.length} movimientos`}</button>`:'';
+  return `<div class="card mov f-movimientos">${titulo('flujo','Movimientos',`<span class="muted">${tx.length}</span>`)}
+    ${selector('filtroMov',[['todos','Todos'],['ingreso','Ingresos'],['gasto','Gastos']])}
+    <div class="lista">${visibles.map(filaMovimiento).join('')||vacio('flujo','Todavía no hay movimientos aquí.')}</div>${boton}</div>`;
+}
+function tarjetaRegistrarMovimiento(){
+  return `<div class="card f-registrar">${titulo('mas','Nuevo movimiento')}
+    <div class="forma"><input id="t-monto" class="todo" type="number" inputmode="decimal" step="any" aria-label="Monto en MXN" placeholder="Monto en MXN">
+    <select id="t-tipo" aria-label="Tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select>
+    <select id="t-lugar" aria-label="Lugar"><option value="efectivo">Efectivo</option><option value="banco">Banco</option></select>
+    <select id="t-cat" aria-label="Categoría">${CATEGORIAS.map(c=>`<option>${c}</option>`).join('')}</select>
+    ${campoFecha('t-fecha')}
+    <input id="t-desc" class="todo" aria-label="Descripción" placeholder="Descripción (ej. Gasolina)">
+    <button class="todo" onclick="agregarMovimiento()">Guardar movimiento</button></div></div>`;
+}
+function agregarMovimiento(){
+  const amount=+val('t-monto');
+  if(!(amount>0)){avisar('Pon un monto válido');return;}
+  db.tx.push({id:nuevoId(),type:val('t-tipo'),amount,cat:val('t-cat'),place:val('t-lugar'),desc:val('t-desc').trim(),date:val('t-fecha')||hoy()});
+  guardar('Movimiento guardado','t-');
+}
+
+/* ---- Objetivos del capital ---- */
+function filaObjetivo(g){
+  const pct=porcentaje(numero(g.saved),numero(g.target));
+  return `<div class="objetivo"><div class="row"><div class="texto">${esc(g.name)}<div class="muted">${dinero(numero(g.saved))} de ${dinero(numero(g.target))}</div></div><span class="pildora">${pct}%</span>
+    <button class="mini sec" onclick="editarObjetivo('${g.id}')">Editar</button>${botonBorrar('goals',g.id,'objetivo')}</div>${barra(pct)}</div>`;
+}
+function tarjetaObjetivos(){
+  const g=db.goals.find(x=>x.id===ui.objetivo); // el que se está editando, si hay
+  const valor=v=>g?`value="${numero(v)}"`:'';
+  const campos=`<input id="ob-n" class="todo" aria-label="Nombre del objetivo" placeholder="Nombre (ej. Fondo de seguridad)" value="${g?esc(g.name):''}">
+    ${campoNumero('ob-m','Meta en MXN',valor(g&&g.target))}${campoNumero('ob-a','Apartado hasta hoy',valor(g&&g.saved))}
+    <button class="${g?'':'todo'}" onclick="guardarObjetivo()">${g?'Guardar cambios':'Agregar objetivo'}</button>${g?'<button class="sec" onclick="editarObjetivo(null)">Cancelar</button>':''}`;
+  return `<div class="card f-objetivos">${titulo('meta','Objetivos del capital')}
+    ${db.goals.map(filaObjetivo).join('')||vacio('meta','Aún no defines objetivos. Lo que apartes se restará de tu dinero disponible, no de tu capital.')}
+    ${registrar('d-objetivo',g?'Editar objetivo':'Nuevo objetivo',campos)}</div>`;
+}
+// Con un id llena el formulario con ese objetivo; con null lo deja vacío y lo cierra.
+function editarObjetivo(i){
+  ui.objetivo=i;
+  refrescar('ob-');
+  porId('d-objetivo').open=i!==null;
+  if(i!==null)porId('ob-a').focus();
+}
+function guardarObjetivo(){
+  const name=val('ob-n').trim(), target=+val('ob-m'), saved=+val('ob-a');
+  if(!name){avisar('Escribe el nombre del objetivo');return;}
+  if(!(target>0)||saved<0){avisar('Pon una meta válida');return;}
+  const actual=db.goals.find(g=>g.id===ui.objetivo);
+  if(actual)Object.assign(actual,{name,target,saved});
+  else db.goals.push({id:nuevoId(),name,target,saved});
+  ui.objetivo=null;
+  guardar('Objetivo guardado','ob-');
+}
+
+function vistaFinanzas(){
+  return `${portada('Finanzas','Claridad · Orden · Crecimiento con propósito')}
+  ${indicadoresFinanzas()}
+  <div class="columnas">
+    <div class="columna">${tarjetaUbicacion()}${tarjetaObjetivos()}</div>
+    <div class="columna">${tarjetaAnalisis()}${tarjetaMovimientos()}</div>
+    <div class="columna">${tarjetaDistribucion()}${tarjetaRegistrarMovimiento()}</div>
+  </div>`;
+}
+
+/* =============== 8 · SALUD =============== */
+/* ---- Cálculos ---- */
+const promedioBienestar=m=>promedio(ANIMO.map(([k])=>numero(m[k])).filter(v=>v>0));
+// Promedio de "leer(registro)" desde hace "desde" días hasta hace "hasta" días (0 = hoy).
+function promedioDias(lista,leer,desde,hasta=0){
+  return promedio(entreFechas(lista,sumarDias(hoy(),-desde),sumarDias(hoy(),-hasta)).map(leer).filter(v=>v>0));
+}
+const suenoSemanal=()=>promedioDias(db.sleep,r=>+r.hours,6);
+// Última medida física con dato y su cambio contra la anterior.
+function medidaReciente(clave){
+  const [u,p]=porFecha(db.weight).filter(r=>+r[clave]>0).reverse();
+  return {ultimo:u?+u[clave]:null,cambio:u&&p?Math.round((u[clave]-p[clave])*10)/10:null,date:u?u.date:''};
+}
+// Ejercicio elegido; si no hay, el más reciente.
+const ejercicioActivo=()=>db.workouts.some(w=>w.exercise===ui.ejercicio)?ui.ejercicio:(porFecha(db.workouts).pop()||{}).exercise||'';
+const seriesReps=w=>esc([w.sets||'',w.reps||''].filter(Boolean).join('×')||'—');
+
+/* ---- Resumen superior ---- */
+function indicadoresSalud(){
+  const sueno=suenoSemanal(), w=porFecha(db.workouts).pop(), m=porFecha(db.mood).pop(), b=m?promedioBienestar(m):null;
+  const {ultimo,cambio,date}=medidaReciente('kg');
+  const notaPeso=ultimo===null?'sin registros':cambio===null?fechaCorta(date):conSigno(cambio)+' kg vs. anterior';
+  return `<div class="indicadores">
+    ${indicador('luna','Sueño',sueno===null?'—':num1(sueno)+' h',sueno===null?'sin registros en 7 días':'promedio de 7 días')}
+    ${indicador('salud','Entrenamiento',w?esc(w.group):'—',w?'última sesión: '+fechaCorta(w.date):'sin sesiones')}
+    ${indicador('peso','Peso',ultimo===null?'—':num1(ultimo)+' kg',notaPeso)}
+    ${indicador('corazon','Bienestar',b===null?'—':num1(b)+'/10',m?fechaCorta(m.date):'sin registros')}</div>`;
+}
+
+/* ---- Entrenamiento ---- */
+function filaSesion(w){
+  return `<tr><td>${fechaCorta(w.date)}</td><td>${esc(w.exercise)}<div class="muted">${esc(w.group)}</div></td><td>${seriesReps(w)}</td><td class="der"><b>${kilos(w.kg)}</b></td><td class="der">${botonBorrar('workouts',w.id,'sesión')}</td></tr>`;
+}
+function tarjetaEntrenamiento(){
+  const filas=porFecha(db.workouts).reverse().slice(0,SESIONES_VISIBLES).map(filaSesion).join('');
+  const campos=`<input id="e-ex" class="todo" aria-label="Ejercicio" placeholder="Ejercicio (ej. Press inclinado)">
+    <select id="e-g" aria-label="Grupo muscular">${GRUPOS.map(g=>`<option>${g}</option>`).join('')}</select>${campoFecha('e-f')}
+    ${campoNumero('e-s','Series')}<input id="e-r" aria-label="Repeticiones" placeholder="Reps (8-10)">
+    ${campoNumero('e-kg','Peso (kg)')}<button onclick="agregarSesion()">Guardar</button>`;
+  return `<div class="card">${titulo('salud','Entrenamiento')}
+    ${filas?`<table class="tabla"><thead><tr><th>Fecha</th><th>Ejercicio</th><th>Series×reps</th><th class="der">Peso</th><th></th></tr></thead><tbody>${filas}</tbody></table>`:vacio('salud','Todavía no hay sesiones registradas.')}
+    ${registrar('d-entreno','Registrar entrenamiento',campos,true)}</div>`;
+}
+function tablaEjercicio(sesiones){
+  const filas=sesiones.map((w,i)=>{
+    const ant=sesiones[i-1], c=ant&&+w.kg>0&&+ant.kg>0?Math.round((w.kg-ant.kg)*10)/10:0;
+    const cambio=c>0?`<span class="pos">▲</span> ${num1(c)}`:c<0?`▼ ${num1(-c)}`:'<span class="muted">–</span>';
+    return `<tr><td>${fechaCorta(w.date)}</td><td>${seriesReps(w)}</td><td class="der"><b>${kilos(w.kg)}</b></td><td class="der">${cambio}</td></tr>`;
+  }).reverse().join('');
+  return `<div class="desliza"><table class="tabla"><thead><tr><th>Fecha</th><th>Series×reps</th><th class="der">Peso</th><th class="der">Cambio</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+}
+function resumenCargas(sesiones){
+  const conPeso=sesiones.filter(w=>+w.kg>0);
+  if(!conPeso.length)return '<div class="muted" style="margin:10px 0">Este ejercicio no tiene peso registrado.</div>';
+  return `<div class="cifras">${cifra('Primero',kilos(conPeso[0].kg))}${cifra('Último',kilos(conPeso[conPeso.length-1].kg))}${cifra('Mayor',kilos(Math.max(...conPeso.map(w=>+w.kg))))}</div>
+    <div class="sub"><span>Mayor peso por día (kg)</span></div>${graficaLinea(conPeso.map(w=>({date:w.date,v:+w.kg})),'kg',{combinar:Math.max})}`;
+}
+function tarjetaCargas(){
+  const activo=ejercicioActivo(), cabecera=titulo('finanzas','Evolución de cargas');
+  if(!activo)return `<div class="card">${cabecera}${vacio('finanzas','Registra un ejercicio para ver aquí su historial y cómo cambia el peso que usas.')}</div>`;
+  const nombres=[...new Set(db.workouts.map(w=>w.exercise))].sort();
+  const sesiones=porFecha(db.workouts.filter(w=>w.exercise===activo));
+  return `<div class="card">${cabecera}
+    <select class="sin-margen" aria-label="Ejercicio a consultar" onchange="elegir('ejercicio',this.value)">${nombres.map(e=>`<option ${e===activo?'selected':''}>${esc(e)}</option>`).join('')}</select>
+    ${resumenCargas(sesiones)}<h3 class="seccion">Historial del ejercicio</h3>${tablaEjercicio(sesiones)}</div>`;
+}
+function agregarSesion(){
+  const exercise=val('e-ex').trim().replace(/\s+/g,' ');
+  if(!exercise){avisar('Pon el ejercicio');return;}
+  if(+val('e-s')<0||+val('e-kg')<0){avisar('Series y peso no pueden ser negativos');return;}
+  db.workouts.push({id:nuevoId(),date:val('e-f')||hoy(),group:val('e-g'),exercise,sets:+val('e-s')||0,reps:val('e-r'),kg:+val('e-kg')||0});
+  ui.ejercicio=exercise;
+  guardar('Sesión guardada','e-');
+}
+
+/* ---- Sueño ---- */
+function resumenSueno(u){
+  const horas=numero(u.hours), semana=suenoSemanal();
+  return `<div class="dos">${medidor({fraccion:horas/HORAS_ARCO_SUENO,texto:num1(horas)+' h',nota:'de sueño',apertura:.7,etiqueta:`Último registro: ${num1(horas)} horas. El arco completo son ${HORAS_ARCO_SUENO} horas.`})}
+    <div>${filaDato('Noche',fechaCorta(u.date))}${filaDato('Calidad',+u.quality>0?num1(+u.quality)+'/10':'—')}${filaDato('Promedio 7 días',semana===null?'—':num1(semana)+' h')}</div></div>
+    <div class="sub" style="margin-top:8px"><span>Horas por noche</span></div>`;
+}
+function tarjetaSueno(){
+  const registros=porFecha(db.sleep).reverse();
+  const campos=`${campoNumero('s-h','Horas dormidas')}${campoNumero('s-q','Calidad 1-10')}${campoFecha('s-f')}<button onclick="agregarSueno()">Guardar</button>`;
+  return `<div class="card">${titulo('luna','Sueño')}${registros.length?resumenSueno(registros[0]):''}
+    ${graficaLinea(db.sleep.map(r=>({date:r.date,v:numero(r.hours)})),'h')}
+    ${registrar('d-sueno','Registrar sueño',campos)}
+    ${historial('h-sueno',registros.slice(0,7).map(s=>filaBorrable('sleep',s.id,`${fechaCorta(s.date)} · ${s.hours} h · calidad ${s.quality||'—'}`)))}</div>`;
+}
+function agregarSueno(){
+  const hours=+val('s-h');
+  if(!(hours>0&&hours<=24)){avisar('Las horas van de 0.5 a 24');return;}
+  if(!escalaValida(val('s-q'))){avisar('La calidad va de 1 a 10');return;}
+  db.sleep.push({id:nuevoId(),date:val('s-f')||hoy(),hours,quality:+val('s-q')||0});
+  guardar('Sueño guardado','s-');
+}
+
+/* ---- Nutrición ---- */
+const diaComida=()=>ui.diaComida||hoy(); // día que se está viendo; null = hoy
+function moverDiaComida(n){
+  const dia=sumarDias(diaComida(),n);
+  if(dia<=hoy())elegir('diaComida',dia===hoy()?null:dia);
+}
+const sinDato=v=>v===null||v===undefined;
+const sumaNutriente=(comidas,k)=>comidas.reduce((a,c)=>a+numero(c[k]),0);
+function filaNutriente(comidas,[k,nombre]){
+  const total=sumaNutriente(comidas,k), meta=db.config.nutricion[k];
+  const pct=porcentaje(total,meta);
+  return `<div class="dato-macro"><div><span>${nombre}</span><span><b>${num1(total)}</b>${meta?` / ${num1(meta)}`:''} g${meta?` <span class="muted">(${pct}%)</span>`:''}</span></div>${meta?barra(pct,k==='fat'?'oro':''):''}</div>`;
+}
+function filaComida(c){
+  const dato=(v,unidad)=>sinDato(v)?'—':num1(numero(v))+' '+unidad;
+  return `<div class="row"><div class="texto">${esc(c.name)}${c.qty?` <span class="muted">${esc(c.qty)}</span>`:''}<div class="muted">P ${dato(c.prot,'g')} · C ${dato(c.carb,'g')} · G ${dato(c.fat,'g')}</div></div><b>${dato(c.kcal,'kcal')}</b>${botonBorrar('food',c.id,'alimento')}</div>`;
+}
+function resumenNutricion(comidas){
+  const entero=v=>Math.round(v).toLocaleString('es-MX');
+  const kcal=sumaNutriente(comidas,'kcal'), meta=db.config.nutricion.kcal;
+  const sinKcal=comidas.filter(c=>sinDato(c.kcal)).length;
+  return `<div class="dos">${medidor({fraccion:meta?kcal/meta:null,texto:entero(kcal),nota:meta?`de ${entero(meta)} kcal`:'kcal',etiqueta:`${entero(kcal)} calorías registradas${meta?' de '+entero(meta):''}`})}
+    <div>${NUTRIENTES.map(n=>filaNutriente(comidas,n)).join('')}</div></div>
+    ${sinKcal?`<div class="muted" style="margin-top:6px">El total no incluye ${sinKcal} ${sinKcal===1?'alimento':'alimentos'} sin calorías anotadas.</div>`:''}`;
+}
+function formaMetasNutricion(){
+  const metas=db.config.nutricion;
+  const campo=(k,nombre)=>`<label class="campo">${nombre}${campoNumero('on-'+k,'Objetivo: '+nombre,`value="${metas[k]??''}"`)}</label>`;
+  return `<details class="plegable" id="d-metas"><summary>Objetivos diarios${Object.values(metas).some(Boolean)?'':': sin definir'}</summary>
+    <div class="forma">${campo('kcal','Calorías (kcal)')}${NUTRIENTES.map(([k,n])=>campo(k,n+' (g)')).join('')}<button class="todo" onclick="guardarMetasNutricion()">Guardar objetivos</button></div></details>`;
+}
+function tarjetaNutricion(){
+  const dia=diaComida(), esHoy=dia===hoy(), comidas=db.food.filter(c=>c.date===dia);
+  const dias=`<div class="dias"><button class="mini sec" aria-label="Día anterior" onclick="moverDiaComida(-1)">‹</button><span>${esHoy?'Hoy':fechaCorta(dia)}</span><button class="mini sec" aria-label="Día siguiente" ${esHoy?'disabled':''} onclick="moverDiaComida(1)">›</button></div>`;
+  const campos=`<input id="al-n" class="todo" aria-label="Alimento" placeholder="Alimento"><input id="al-q" aria-label="Cantidad o porción" placeholder="Porción (1 taza)">
+    ${campoNumero('al-kcal','Calorías')}${NUTRIENTES.map(([k,n])=>campoNumero('al-'+k,n+' (g)')).join('')}<button onclick="agregarAlimento()">Guardar</button>`;
+  return `<div class="card">${titulo('manzana','Nutrición',dias)}
+    ${resumenNutricion(comidas)}
+    <div style="margin-top:8px">${comidas.map(filaComida).join('')||vacio('manzana',`Todavía no hay alimentos registrados ${esHoy?'hoy':'ese día'}.`)}</div>
+    ${registrar('d-comida','Registrar alimento'+(esHoy?'':' del '+fechaCorta(dia)),campos)}${formaMetasNutricion()}</div>`;
+}
+function agregarAlimento(){
+  const name=val('al-n').trim();
+  if(!name){avisar('Escribe el alimento');return;}
+  const valores={kcal:numeroOpcional('al-kcal')};
+  NUTRIENTES.forEach(([k])=>{valores[k]=numeroOpcional('al-'+k);});
+  if(Object.values(valores).some(v=>v<0)){avisar('Los valores no pueden ser negativos');return;}
+  db.food.push({id:nuevoId(),date:diaComida(),name,qty:val('al-q').trim(),...valores});
+  guardar('Alimento guardado','al-');
+}
+function guardarMetasNutricion(){
+  const metas={kcal:numeroOpcional('on-kcal')};
+  NUTRIENTES.forEach(([k])=>{metas[k]=numeroOpcional('on-'+k);});
+  if(Object.values(metas).some(v=>v<0)){avisar('Los objetivos no pueden ser negativos');return;}
+  db.config.nutricion=metas;
+  guardar('Objetivos guardados','on-');
+}
+
+/* ---- Evolución física ---- */
+function cifraMedida([clave,{nombre,unidad}]){
+  const {ultimo,cambio}=medidaReciente(clave);
+  return cifra(nombre,ultimo===null?'—':num1(ultimo)+' '+unidad,cambio===null?'':conSigno(cambio));
+}
+function filaMedida(r){
+  const extra=(r.fat?` · ${r.fat}% grasa`:'')+(r.muscle?` · ${r.muscle} kg músculo`:'');
+  return filaBorrable('weight',r.id,`${fechaCorta(r.date)} · ${r.kg} kg${extra}`);
+}
+function tarjetaFisica(){
+  const clave=ui.medida, medidas=Object.entries(MEDIDAS);
+  const puntos=db.weight.filter(r=>+r[clave]>0).map(r=>({date:r.date,v:+r[clave]}));
+  const campos=`${campoNumero('p-kg','Peso (kg)')}${campoFecha('p-f')}${campoNumero('p-fat','% grasa (opcional)')}${campoNumero('p-mus','Músculo kg (opc.)')}<button class="todo" onclick="agregarMedidas()">Guardar medidas</button>`;
+  return `<div class="card">${titulo('persona','Evolución física')}
+    <div class="cifras">${medidas.map(cifraMedida).join('')}</div>
+    ${selector('medida',medidas.map(([k,m])=>[k,m.nombre]))}
+    ${graficaLinea(puntos,MEDIDAS[clave].unidad)}
+    ${registrar('d-medidas','Registrar medidas',campos)}
+    ${historial('h-peso',porFecha(db.weight).reverse().slice(0,10).map(filaMedida))}</div>`;
+}
+function agregarMedidas(){
+  const kg=+val('p-kg'), fat=numeroOpcional('p-fat'), muscle=numeroOpcional('p-mus');
+  if(!(kg>0&&kg<=500)){avisar('Pon un peso válido en kg');return;}
+  if(fat!==null&&!(fat>0&&fat<100)){avisar('El porcentaje de grasa debe estar entre 0 y 100');return;}
+  if(muscle!==null&&!(muscle>0&&muscle<kg)){avisar('El músculo debe ser menor que tu peso');return;}
+  const registro={id:nuevoId(),date:val('p-f')||hoy(),kg};
+  // La composición corporal solo se guarda si la escribiste.
+  if(fat!==null)registro.fat=fat;
+  if(muscle!==null)registro.muscle=muscle;
+  db.weight.push(registro);
+  guardar('Medidas guardadas','p-');
+}
+
+/* ---- Bienestar ---- */
+const filasAnimo=m=>ANIMO.map(([k,nombre])=>filaDato(nombre,m&&+m[k]>0?num1(+m[k])+'/10':'—')).join('');
+// Promedio de los últimos 7 días y su diferencia contra los 7 anteriores.
+function filaTendencia([k,nombre]){
+  const leer=r=>numero(r[k]), semana=promedioDias(db.mood,leer,6), previa=promedioDias(db.mood,leer,13,7);
+  const cambio=semana===null||previa===null?'<span class="muted">–</span>':conSigno(semana-previa);
+  return `<div class="tendencia"><span>${nombre}</span>${barra((semana||0)*10)}<b class="der">${semana===null?'—':num1(semana)}</b><span class="der">${cambio}</span></div>`;
+}
+function tarjetaBienestar(){
+  const registros=porFecha(db.mood).reverse(), u=registros[0];
+  const resumen=u?`<div class="dos">${medidorBienestar(promedioBienestar(u))}<div>${filasAnimo(u)}</div></div>
+    <h3 class="seccion">Tendencia semanal</h3>${ANIMO.map(filaTendencia).join('')}<div class="muted">Promedio de 7 días y cambio contra los 7 anteriores.</div>`:'';
+  const puntos=db.mood.map(r=>({date:r.date,v:promedioBienestar(r)})).filter(p=>p.v!==null);
+  const campos=`${ANIMO.map(([k,n])=>campoNumero('b-'+k,n+' 1-10')).join('')}<button onclick="agregarBienestar()">Guardar hoy</button>`;
+  return `<div class="card">${titulo('corazon','Bienestar')}${resumen}${graficaLinea(puntos,'de 10',{limites:[0,10]})}
+    ${registrar('d-bienestar','Registrar cómo me siento',campos)}
+    ${historial('h-bien',registros.slice(0,7).map(m=>filaBorrable('mood',m.id,`${fechaCorta(m.date)} · energía ${m.energy||'—'} · enfoque ${m.focus||'—'} · ánimo ${m.mood||'—'}`)))}</div>`;
+}
+function agregarBienestar(){
+  const escritos=ANIMO.map(([k])=>val('b-'+k));
+  if(!escritos.some(Boolean)){avisar('Registra al menos un valor');return;}
+  if(!escritos.every(escalaValida)){avisar('Los valores van de 1 a 10');return;}
+  const registro={id:nuevoId(),date:hoy()};
+  ANIMO.forEach(([k],i)=>{registro[k]=+escritos[i]||0;});
+  db.mood.push(registro);
+  guardar('Guardado','b-');
+}
+
+function vistaSalud(){
+  return `${portada('Salud y <em>Entrenamiento</em>','Movimiento · Nutrición consciente · Descanso reparador · Progreso sostenible')}
+  ${indicadoresSalud()}
+  <div class="tablero">${tarjetaEntrenamiento()}${tarjetaCargas()}${tarjetaNutricion()}${tarjetaSueno()}${tarjetaFisica()}${tarjetaBienestar()}</div>`;
+}
+
+/* =============== 9 · TAREAS =============== */
+function filaTarea(t){
+  const detalle=[t.dim?esc(t.dim):'',t.due?'vence '+fechaCorta(t.due):''].filter(Boolean).join(' · ');
+  return `<div class="row"><label class="marcar"><input type="checkbox" class="chk" ${t.done?'checked':''} onchange="alternarTarea('${t.id}')"><span class="${t.done?'tachada':''}">${esc(t.name)}<br><span class="muted">${detalle}</span></span></label>${botonBorrar('tasks',t.id,'tarea')}</div>`;
+}
+function vistaTareas(){
+  const pendientes=db.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  const hechas=db.tasks.filter(t=>t.done).slice(-15).reverse();
+  return `<div class="card"><h2>Nueva tarea</h2>
+    <input id="k-n" aria-label="Tarea" placeholder="Qué necesitas hacer">
+    <div class="grid"><input id="k-d" type="date" aria-label="Fecha límite"><select id="k-dim" aria-label="Dimensión"><option value="">Sin dimensión</option>${DIMS.map(x=>`<option>${x}</option>`).join('')}</select></div>
+    <button onclick="agregarTarea()">Agregar tarea</button></div>
+  <div class="card"><h2>Pendientes · ${pendientes.length}</h2>${pendientes.map(filaTarea).join('')||'<div class="muted">Nada pendiente.</div>'}</div>
+  <div class="card"><h2>Completadas recientes</h2>${hechas.map(filaTarea).join('')||'<div class="muted">Aún ninguna.</div>'}</div>`;
+}
+function agregarTarea(){
+  const name=val('k-n').trim();
+  if(!name){avisar('Escribe la tarea');return;}
+  db.tasks.push({id:nuevoId(),name,due:val('k-d'),dim:val('k-dim'),done:false});
+  guardar('Tarea agregada','k-');
+}
+function alternarTarea(i){
+  const t=db.tasks.find(x=>x.id===i);
+  if(t){t.done=!t.done;guardar();}
+}
+
+/* =============== 10 · DIMENSIONES =============== */
+function tarjetaDimension(nombre){
+  const h=db.dims[nombre]||[], u=h[h.length-1];
+  const filas=h.slice(-4).reverse().map(e=>`<div class="row"><span class="muted">${fechaCorta(e.date)}</span><span class="muted texto" style="text-align:right">${esc(e.note)}</span><b>${esc(e.score)}</b></div>`).join('');
+  return `<div class="card"><div class="cabeza-dim"><h2>${nombre}</h2><span class="big">${u?esc(u.score)+'/10':'—'}</span></div>
+    ${filas||'<div class="muted">Sin evaluaciones.</div>'}</div>`;
+}
+function vistaDimensiones(){
+  return `<div class="card"><h2>Nueva evaluación</h2>
+    <select id="d-dim" aria-label="Dimensión">${DIMS.map(x=>`<option>${x}</option>`).join('')}</select>
+    <div class="grid"><input id="d-s" type="number" inputmode="decimal" min="1" max="10" step="0.5" aria-label="Puntuación de 1 a 10" placeholder="Puntuación 1-10"><input id="d-n" aria-label="Nota breve" placeholder="Nota breve"></div>
+    <button onclick="agregarEvaluacion()">Guardar evaluación</button>
+    <div class="muted" style="margin-top:6px">Cada evaluación queda registrada; las anteriores no se modifican.</div></div>
+  ${DIMS.map(tarjetaDimension).join('')}`;
+}
+function agregarEvaluacion(){
+  const score=+val('d-s'), nombre=val('d-dim');
+  if(!(score>=1&&score<=10)){avisar('La puntuación va de 1 a 10');return;}
+  db.dims[nombre]=db.dims[nombre]||[];
+  db.dims[nombre].push({id:nuevoId(),date:hoy(),score,note:val('d-n').trim()});
+  guardar('Evaluación guardada','d-');
+}
+
+/* =============== 11 · PENSADERO =============== */
+function tarjetaNota(n){
+  return `<div class="card"><div class="sub"><span>${fechaCorta(n.date)}</span>${botonBorrar('notes',n.id,'nota')}</div><div class="nota">${esc(n.text)}</div></div>`;
+}
+function vistaPensadero(){
+  return `<div class="card"><h2>Pensadero</h2>
+    <div class="muted">Captura lo que tienes en mente. Aquí no hay obligación: después lo conviertes en tarea o proyecto.</div>
+    <textarea id="n-t" rows="4" aria-label="Nota" placeholder="Idea, nota, pendiente o reflexión" style="margin-top:8px"></textarea>
+    <button onclick="agregarNota()">Guardar nota</button></div>
+  ${db.notes.slice().reverse().map(tarjetaNota).join('')}`;
+}
+function agregarNota(){
+  const text=val('n-t').trim();
+  if(!text){avisar('Escribe algo primero');return;}
+  db.notes.push({id:nuevoId(),date:hoy(),text});
+  guardar('Nota guardada','n-');
+}
+
+/* =============== 12 · RESPALDO =============== */
+function exportarRespaldo(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url;a.download='volver-a-mi-'+hoy()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function importarRespaldo(evento){
+  const archivo=evento.target.files[0];
+  if(!archivo)return;
+  const lector=new FileReader();
+  lector.onload=()=>aplicarRespaldo(lector.result);
+  lector.readAsText(archivo);
+  evento.target.value=''; // permite volver a elegir el mismo archivo
+}
+function aplicarRespaldo(texto){
+  let datos=null;
+  try{datos=normalizar(JSON.parse(texto));}catch(e){}
+  if(!datos){avisar('Este archivo no es un respaldo de Volver a Mí');return;}
+  if(!confirm('¿Reemplazar todos tus datos actuales con este respaldo?'))return;
+  db=datos;
+  const ok=guardarDatos();
+  dibujar();
+  cargarEnfoque();
+  if(ok)avisar('Respaldo importado');
+}
+
+/* =============== 13 · NAVEGACIÓN Y ARRANQUE =============== */
+const VISTAS={inicio:vistaInicio,finanzas:vistaFinanzas,salud:vistaSalud,tareas:vistaTareas,dims:vistaDimensiones,pensadero:vistaPensadero};
+function dibujar(){
+  const main=porId('main');
+  main.className=ui.tab;
+  main.innerHTML=VISTAS[ui.tab]();
+  porId('enfoque').hidden=ui.tab!=='inicio';
+  document.querySelectorAll('nav button').forEach(b=>{
+    const activa=b.dataset.t===ui.tab;
+    b.classList.toggle('on',activa);
+    if(activa)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  medirBarras();
+}
+function irA(tab){ui.tab=tab;dibujar();window.scrollTo(0,0);}
+// Pasa al CSS la altura real de las barras fijas, para que nunca tapen el contenido.
+function medirBarras(){
+  const estilo=document.documentElement.style;
+  estilo.setProperty('--alto-nav',document.querySelector('nav').offsetHeight+'px');
+  estilo.setProperty('--alto-enfoque',porId('enfoque').offsetHeight+'px');
+}
+// Si la app quedó abierta desde ayer, Inicio y el enfoque se actualizan al volver a ella.
+function revisarCambioDeDia(){
+  if(document.hidden||ui.diaVisto===hoy())return;
+  ui.diaVisto=hoy();
+  cargarEnfoque();
+  if(ui.tab==='inicio')dibujar();
+}
+
+document.querySelectorAll('[data-ico]').forEach(x=>{x.innerHTML=icono(x.dataset.ico);});
+document.addEventListener('visibilitychange',revisarCambioDeDia);
+window.addEventListener('resize',medirBarras);
+cargarEnfoque();
+dibujar();
+</script>
+</body>
+</html>
